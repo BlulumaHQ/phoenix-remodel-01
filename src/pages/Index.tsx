@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { Phone, Shield, Clock, Award, Building2, Paintbrush, Trees, HardHat, Fence, Thermometer } from "lucide-react";
 import heroHome from "@/assets/hero-home.jpg";
+import { HeroStage, type HeroSlide } from "@/components/hero-stage";
+import type { ReactNode } from "react";
 import commercialRemodel from "@/assets/commercial-remodel.jpg";
 import landscaping from "@/assets/landscaping.jpg";
 import painting from "@/assets/painting.jpg";
@@ -62,45 +64,104 @@ const trustSignals = [
   { icon: Building2, label: "Locally Owned & Operated" },
 ];
 
+// H04 Split Screen — copy on a solid brand panel (left), photo visible on the right.
+// Header is fixed (80px) and Layout pads <main> by it, so the hero starts below the header.
+const HERO_H = "h-[max(460px,min(560px,calc(100svh-200px)))] md:h-[min(70svh,640px)] lg:h-[max(500px,min(80svh,750px,calc(100svh-140px)))]";
+
+const toTop = () => window.scrollTo(0, 0);
+
+function Panel({ eyebrow, title, body, main = false, primary, secondary }: {
+  eyebrow: string; title: ReactNode; body: string; main?: boolean;
+  primary: { label: string; to: string };
+  secondary: { label: string; to?: string; tel?: boolean };
+}) {
+  const H = main ? "h1" : "h2";
+  return (
+    <div className="relative h-full">
+      {/* solid brand panel: full width (slightly see-through) on mobile, left half on desktop */}
+      <div aria-hidden className="absolute -inset-y-6 -left-6 right-0 bg-[hsl(220_20%_14%/0.86)] lg:right-auto lg:w-[calc(50%+24px)] lg:bg-[hsl(220_20%_14%)]">
+        <span className="absolute inset-y-6 right-0 hidden w-[6px] bg-primary lg:block" />
+      </div>
+      <div className="container-wide relative flex h-full items-center px-5 md:px-8">
+        <div className="max-w-[540px] lg:max-w-[calc(50%-48px)] lg:pr-6">
+          <p data-hero-in className="mb-4 font-body text-xs font-semibold uppercase tracking-[0.22em] text-primary md:text-sm">{eyebrow}</p>
+          <H data-hero-title className="mb-5 font-heading text-[clamp(32px,4.4vw,58px)] font-bold leading-[1.06] tracking-[-0.02em] text-white text-balance">{title}</H>
+          <p data-hero-in className="mb-8 max-w-[460px] font-body text-base leading-relaxed text-white/80 md:text-lg">{body}</p>
+          <div data-hero-in className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+            <Link to={primary.to} onClick={toTop}><Button variant="hero" size="xl" className="w-full sm:w-auto">{primary.label}</Button></Link>
+            {secondary.tel ? (
+              <a href="tel:6029752870"><Button variant="heroOutline" size="xl" className="w-full sm:w-auto"><Phone className="h-5 w-5" /> {secondary.label}</Button></a>
+            ) : (
+              <Link to={secondary.to ?? "/contact"} onClick={toTop}><Button variant="heroOutline" size="xl" className="w-full sm:w-auto">{secondary.label}</Button></Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* right half of the designed slide: big brand figures on orange */
+const DesignedSide = () => (
+  <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 flex-col justify-center pl-16 pr-10 text-white lg:flex xl:pl-24">
+    <div className="font-heading text-[clamp(96px,11vw,168px)] font-bold leading-none tracking-[-0.04em]">40+</div>
+    <div className="mt-3 font-body text-sm font-semibold uppercase tracking-[0.24em] text-white/85">Years building in Arizona</div>
+    <div className="mt-10 grid max-w-[380px] grid-cols-2 gap-6 border-t border-white/35 pt-6 font-body text-sm text-white/90">
+      <div><div className="font-heading text-3xl font-bold text-white">$6M</div>KB2 licensed projects</div>
+      <div><div className="font-heading text-3xl font-bold text-white">6</div>Trades under one roof</div>
+    </div>
+  </div>
+);
+
+const SLIDES: HeroSlide[] = [
+  {
+    kind: "designed", canvas: "dots", reveal: "fade", textFx: "words",
+    content: (
+      <>
+        <DesignedSide />
+        <Panel main eyebrow="Commercial Construction Contractors" title="Commercial Remodeling Contractors of Arizona"
+          body="Over 40 years of construction and remodeling experience. Fully bonded, licensed and insured for commercial building and construction."
+          primary={{ label: "Get a Free Consultation", to: "/contact" }} secondary={{ label: "(602) 975-2870", tel: true }} />
+      </>
+    ),
+  },
+  {
+    kind: "photo", src: commercialRemodel, alt: "Remodeled open-plan commercial office in Phoenix", reveal: "slices", textFx: "lines",
+    content: <Panel eyebrow="Commercial Remodels" title="Office space rebuilt around how you work."
+      body="Tenant improvements, design-build, flooring, plumbing and electrical, run by one crew from demo to final walkthrough."
+      primary={{ label: "See Commercial Remodels", to: "/commercial-remodel" }} secondary={{ label: "Get a Free Consultation", to: "/contact" }} />,
+  },
+  {
+    kind: "photo", src: heroHome, alt: "Commercial building under construction in Phoenix at sunset", reveal: "zoom", textFx: "chars",
+    content: <Panel eyebrow="New Construction" title="Ground-up builds up to $6M."
+      body="Office buildings, strip malls and restaurants. KB2 licensed, bonded and insured for projects of real size."
+      primary={{ label: "See New Construction", to: "/new-construction" }} secondary={{ label: "(602) 975-2870", tel: true }} />,
+  },
+  {
+    kind: "photo", src: landscaping, alt: "Desert landscaping in front of a commercial building", reveal: "circle", textFx: "blur",
+    content: <Panel eyebrow="Landscape, Fencing & Paint" title="Finished on the outside, too."
+      body="Desert landscaping, retaining walls, custom iron fencing and exterior paint, so the property looks done the day you open."
+      primary={{ label: "See Landscape Design", to: "/commercial-and-residential-landscaping" }} secondary={{ label: "Start Your Project", to: "/contact" }} />,
+  },
+];
+
+function HeroSlider() {
+  return (
+    <HeroStage
+      slides={SLIDES}
+      className={`bg-surface-dark ${HERO_H}`}
+      overlay="linear-gradient(90deg, hsl(220 20% 14% / .15) 50%, hsl(220 20% 14% / .1) 100%)"
+      designedBg="linear-gradient(135deg, hsl(24 74% 55%) 0%, hsl(24 70% 44%) 60%, hsl(20 70% 36%) 100%)"
+      canvasColor="#ffffff"
+      accent="hsl(24 70% 51%)"
+    />
+  );
+}
+
 const Index = () => {
   return (
     <>
-      {/* Hero */}
-      <section className="relative h-[90vh] min-h-[600px] flex items-center">
-        <div className="absolute inset-0">
-          <img src={heroHome} alt="Phoenix commercial construction site" className="w-full h-full object-cover" />
-          <div className="hero-overlay absolute inset-0" />
-        </div>
-        <div className="relative container-wide px-5 md:px-8">
-          <ScrollReveal>
-            <p className="font-body text-sm uppercase tracking-[0.2em] text-primary mb-4 font-semibold">
-              Commercial Construction Contractors
-            </p>
-          </ScrollReveal>
-          <ScrollReveal delay={0.1}>
-            <h1 className="text-primary-foreground max-w-3xl text-balance mb-6">
-              Commercial Remodeling Contractors of Arizona
-            </h1>
-          </ScrollReveal>
-          <ScrollReveal delay={0.2}>
-            <p className="text-primary-foreground/80 text-lg max-w-xl mb-10 font-body">
-              Over 40 years of construction and remodeling experience. Fully bonded, licensed and insured for commercial building and construction.
-            </p>
-          </ScrollReveal>
-          <ScrollReveal delay={0.3}>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link to="/contact" onClick={() => window.scrollTo(0, 0)}>
-                <Button variant="hero" size="xl">Get a Free Consultation</Button>
-              </Link>
-              <a href="tel:6029752870">
-                <Button variant="heroOutline" size="xl">
-                  <Phone className="w-5 h-5" /> (602) 975-2870
-                </Button>
-              </a>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
+      <HeroSlider />
 
       {/* Trust Bar */}
       <section className="bg-surface-dark py-6">
