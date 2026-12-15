@@ -67,7 +67,7 @@ const trustSignals = [
 // Hero工廠 H04 Split Screen — copy on a solid brand panel, the photo stays visible on the other side.
 // Header is fixed h-20 and <main> already has pt-20, so heights subtract 80px.
 const HERO_H =
-  "h-[max(480px,min(580px,calc(100svh-200px)))] md:h-[min(70svh,640px)] lg:h-[max(500px,min(80svh,750px,calc(100svh-190px)))]";
+  "h-[max(440px,min(560px,calc(100svh-200px)))] md:h-[min(70svh,640px)] lg:h-[max(460px,min(80svh,750px,calc(100svh-144px)))]";
 
 type CopyProps = {
   eyebrow: string;
@@ -87,16 +87,16 @@ function Panel({ eyebrow, title, body, main = false, side = "left", cta }: CopyP
     <div className={`relative flex h-full ${right ? "lg:justify-end" : ""}`}>
       {/* solid brand panel (desktop) / bottom sheet (mobile) */}
       <div
-        className={`absolute inset-x-0 bottom-0 top-[30%] bg-gradient-to-t from-surface-dark via-surface-dark/95 to-surface-dark/0 lg:top-0 lg:w-[calc(46%+24px)] lg:bg-none lg:bg-surface-dark ${
+        className={`absolute inset-x-0 bottom-0 top-[30%] bg-gradient-to-t from-[hsl(var(--surface-dark))] via-[hsl(var(--surface-dark)/0.92)] to-[hsl(var(--surface-dark)/0)] lg:top-0 lg:w-[calc(46%+24px)] lg:bg-none lg:bg-surface-dark ${
           right ? "lg:left-auto lg:-right-6" : "lg:-left-6 lg:right-auto"
         }`}
       >
         <span className={`absolute inset-y-0 hidden w-1 bg-primary lg:block ${right ? "left-0" : "right-0"}`} />
       </div>
-      <div className={`relative flex w-full flex-col justify-end px-5 pb-16 md:px-10 lg:w-[46%] lg:justify-center lg:pb-10 ${right ? "lg:pl-14 lg:pr-[max(2.5rem,calc((100vw-80rem)/2+2rem))]" : "lg:pr-14 lg:pl-[max(2.5rem,calc((100vw-80rem)/2+2rem))]"}`}>
-        <p data-hero-in className="mb-4 font-body text-xs font-semibold uppercase tracking-[0.2em] text-primary md:text-sm">{eyebrow}</p>
-        <H data-hero-title className="mb-5 text-balance text-[clamp(32px,4.2vw,58px)] font-bold leading-[1.06] text-primary-foreground">{title}</H>
-        <p data-hero-in className="mb-8 max-w-md font-body text-base text-surface-dark-foreground/80 md:text-lg">{body}</p>
+      <div className={`relative flex w-full flex-col justify-end px-5 pb-16 md:px-10 lg:w-[46%] lg:justify-center lg:pb-16 ${right ? "lg:pl-14 lg:pr-[max(2.5rem,calc((100vw-80rem)/2+2rem))]" : "lg:pr-14 lg:pl-[max(2.5rem,calc((100vw-80rem)/2+2rem))]"}`}>
+        <p data-hero-in className="mb-4 [@media(max-height:780px)]:mb-3 font-body text-xs font-semibold uppercase tracking-[0.2em] text-primary md:text-sm">{eyebrow}</p>
+        <H data-hero-title className="mb-5 [@media(max-height:780px)]:mb-3 text-balance text-[clamp(32px,4.2vw,58px)] font-bold leading-[1.06] text-primary-foreground">{title}</H>
+        <p data-hero-in className="mb-8 [@media(max-height:780px)]:mb-5 max-w-md font-body text-base text-[hsl(var(--surface-dark-foreground)/0.8)] md:text-lg">{body}</p>
         <div data-hero-in className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link to={cta.to} onClick={scrollTop}>
             <Button variant="hero" size="xl" className="w-full sm:w-auto">{cta.label}</Button>
@@ -118,9 +118,9 @@ const SLIDES: HeroSlide[] = [
         <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[54%] items-center justify-center lg:flex">
           <div className="text-center">
             <div className="font-heading text-[clamp(140px,17vw,260px)] font-bold leading-none text-transparent [-webkit-text-stroke:2px_hsl(var(--primary))]">40+</div>
-            <div className="mt-2 font-body text-sm font-semibold uppercase tracking-[0.3em] text-surface-dark-foreground/70">Years building Arizona</div>
+            <div className="mt-2 font-body text-sm font-semibold uppercase tracking-[0.3em] text-[hsl(var(--surface-dark-foreground)/0.7)]">Years building Arizona</div>
             <div className="mx-auto mt-6 h-px w-24 bg-primary" />
-            <div className="mt-6 font-body text-sm font-semibold uppercase tracking-[0.22em] text-surface-dark-foreground/70">KB2 licensed · Up to $6M</div>
+            <div className="mt-6 font-body text-sm font-semibold uppercase tracking-[0.22em] text-[hsl(var(--surface-dark-foreground)/0.7)]">KB2 licensed · Up to $6M</div>
           </div>
         </div>
         <Panel
