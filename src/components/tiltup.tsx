@@ -25,13 +25,13 @@ export function TiltUp({ onComplete }: { onComplete?: (done: boolean) => void })
     const shadows = [...el.querySelectorAll<HTMLElement>(".tu-shadow")];
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const ang = Array(N).fill(reduce ? 0 : FLAT);
+    const ang = Array(N).fill(reduce ? 0 : FLAT).map((a, i) => (i < 3 ? 0 : a)); // first three already standing, so the art never opens empty
     const vel = Array(N).fill(0);
     const target = Array(N).fill(reduce ? 0 : FLAT);
     let px = -1; // cursor x in panel units, -1 = none
     let lastMove = 0;
-    let craneStep = 0; let craneT = 0; let craneUp = true;
-    const crane = Array(N).fill(false);
+    let craneStep = 3; let craneT = 0; let craneUp = true;
+    const crane = Array(N).fill(false).map((_, i) => i < 3);
 
     const paint = () => {
       for (let i = 0; i < N; i++) {
